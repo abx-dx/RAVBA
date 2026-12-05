@@ -62,6 +62,10 @@
 
 namespace {
 
+#ifdef RETROACHIEVEMENTS
+static uint8_t* ra_gba_rom = nullptr;
+#endif
+
 double GetFilterScale() {
     switch (OPTION(kDispFilter)) {
         case config::Filter::kNone:
@@ -360,7 +364,9 @@ void GameArea::LoadGame(const wxString& name)
             return;
         }
 
-        rom_crc32 = crc32(0L, g_rom, rom_size);
+        const int gba_rom_buffer_size =
+            rom_size < 0x2000000 ? rom_size : 0x2000000;
+        rom_crc32 = crc32(0L, g_rom, gba_rom_buffer_size);
 
         if (loadpatch) {
             // don't use real rom size or it might try to resize rom[]
@@ -441,7 +447,21 @@ void GameArea::LoadGame(const wxString& name)
         emusys = &GBASystem;
 
 #ifdef RETROACHIEVEMENTS
-        RA_OnLoadNewRom(GBA, g_rom, rom_size, loaded_game.GetName().c_str());
+        if (rom_size > 0x2000000) {
+            int ra_rom_size = 0;
+            ra_gba_rom = utilLoad(
+                fn, utilIsGBAImage, nullptr, ra_rom_size);
+
+            if (ra_gba_rom) {
+                RA_OnLoadNewRom(
+                    GBA, ra_gba_rom, ra_rom_size, loaded_game.GetName().c_str());
+            } else {
+                wxLogError("RetroAchievements: unable to load complete GBA ROM");
+            }
+        } else {
+            RA_OnLoadNewRom(
+                GBA, g_rom, rom_size, loaded_game.GetName().c_str());
+        }
 #endif
     }
 
@@ -709,6 +729,12 @@ void GameArea::UnloadGame(bool destruct)
 
     disableKeyboardBackgroundInput();
 
+#ifdef RETROACHIEVEMENTS
+    RA_ActivateGame(0);
+    free(ra_gba_rom);
+    ra_gba_rom = nullptr;
+#endif
+
     if (destruct)
         return;
 
@@ -731,9 +757,6 @@ void GameArea::UnloadGame(bool destruct)
     if (rewind_mem)
         num_rewind_states = 0;
 
-#ifdef RETROACHIEVEMENTS
-    RA_ActivateGame(0);
-#endif
 }
 
 bool GameArea::LoadState()

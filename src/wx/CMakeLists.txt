@@ -1041,11 +1041,6 @@ install(
     BUNDLE  DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-# Installation scripts.
-install(
-    PROGRAMS ${PROJECT_BINARY_DIR}/visualboyadvance-m${CMAKE_EXECUTABLE_SUFFIX}
-    DESTINATION ${CMAKE_INSTALL_BINDIR}
-)
 install(
     FILES ${CMAKE_SOURCE_DIR}/src/vba-over.ini
     DESTINATION ${CMAKE_INSTALL_DATADIR}/vbam

@@ -251,10 +251,6 @@
         <label>_Skip BIOS</label>
         <checkable>1</checkable>
       </object>
-      <object class="wxMenuItem" name="ApplyPatches">
-        <label>_Auto IPS / UPS / IPF patch</label>
-        <checkable>1</checkable>
-      </object>
       <object class="wxMenuItem" name="PauseWhenInactive">
         <label>_Pause when inactive</label>
         <checkable>1</checkable>

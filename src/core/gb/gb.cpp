@@ -1,6 +1,7 @@
 #include "core/gb/gb.h"
 
 #include <array>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>

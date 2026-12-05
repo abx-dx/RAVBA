@@ -1,64 +1,92 @@
 name: MSYS2
-on: [push, pull_request]
+on: workflow_dispatch
+
+permissions:
+  contents: write
 
 jobs:
   build:
-    strategy:
-      matrix:
-        build_type: [release, debug]
-        build_options: [default, link_off, translations_only, libretro]
-        include:
-          - cmake_build: '-DCMAKE_BUILD_TYPE=Release'
-            build_type: release
-          - cmake_build: '-DCMAKE_BUILD_TYPE=Debug'
-            build_type: debug
-          - cmake_options: '-DENABLE_LINK=OFF'
-            build_options: link_off
-          - cmake_options: '-DTRANSLATIONS_ONLY=ON'
-            build_options: translations_only
-          - libretro_build: 'DEBUG=0'
-            build_type: release
-            build_options: libretro
-          - libretro_build: 'DEBUG=1'
-            build_type: debug
-            build_options: libretro
-        exclude:
-          # Exclude debug/translations_only build
-          - build_type: debug
-            build_options: translations_only
     runs-on: windows-latest
+
     env:
       MSYSTEM: CLANG64
+
     defaults:
       run:
         shell: msys2 {0}
 
     steps:
       - name: Checkout the code
-        uses: actions/checkout@v4
-        with: 
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
           submodules: recursive
-      - name: Setup msys2
+
+      - name: Setup MSYS2
         uses: msys2/setup-msys2@v2
         with:
           msystem: CLANG64
           update: true
-      - name: Install deps
-        run: >-
-          bash installdeps
 
-      # CMake build
-      - if: matrix.build_options != 'libretro'
-        name: Configure CMake
-        run: cmake -B build -G Ninja ${{ matrix.cmake_build }} -DENABLE_LTO=OFF ${{ matrix.cmake_options }}
-      - if: matrix.build_options != 'libretro'
-        name: Build
-        run: ninja -C build
-      - if: matrix.build_options != 'libretro'
-        name: Install
-        run: ninja -C build install
+      - name: Install dependencies
+        run: |
+          pacman --noconfirm --needed -S \
+            git make zip nasm gettext \
+            mingw-w64-clang-x86_64-clang \
+            mingw-w64-clang-x86_64-lldb \
+            mingw-w64-clang-x86_64-FAudio \
+            mingw-w64-clang-x86_64-SDL2 \
+            mingw-w64-clang-x86_64-sfml \
+            mingw-w64-clang-x86_64-wxwidgets3.2-msw \
+            mingw-w64-clang-x86_64-zlib \
+            mingw-w64-clang-x86_64-pcre2 \
+            mingw-w64-clang-x86_64-binutils \
+            mingw-w64-clang-x86_64-cmake \
+            mingw-w64-clang-x86_64-crt-git \
+            mingw-w64-clang-x86_64-headers-git \
+            mingw-w64-clang-x86_64-make \
+            mingw-w64-clang-x86_64-pkgconf \
+            mingw-w64-clang-x86_64-tools-git \
+            mingw-w64-clang-x86_64-windows-default-manifest \
+            mingw-w64-clang-x86_64-libmangle-git \
+            mingw-w64-clang-x86_64-ninja \
+            mingw-w64-clang-x86_64-gdb \
+            mingw-w64-clang-x86_64-ccache \
+            mingw-w64-clang-x86_64-openal \
+            mingw-w64-clang-x86_64-extra-cmake-modules \
+            mingw-w64-clang-x86_64-ffmpeg
 
-      # Libretro build
-      - if: matrix.build_options == 'libretro'
-        name: Build libretro core
-        run: make -C src/libretro ${{ matrix.libretro_build }} CC=clang CXX=clang++
+      - name: Configure
+        run: >
+          cmake -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DENABLE_LTO=OFF
+          -DENABLE_RETROACHIEVEMENTS=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Package portable Windows x64
+        run: |
+          mkdir -p dist/overlay
+          cp build/RAVisualBoyAdvance-M.exe dist/
+          cp -a RAInterface/overlay/. dist/overlay/
+          (cd dist && zip -qr ../RAVBA-x64.zip .)
+
+      - name: Publish latest release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release delete latest --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+          gh release create latest RAVBA-x64.zip `
+            --repo $env:GITHUB_REPOSITORY `
+            --target $env:GITHUB_SHA `
+            --title "RAVBA latest build" `
+            --notes "Latest Windows x64 build of RAVBA." `
+            --latest

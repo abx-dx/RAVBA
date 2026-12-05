@@ -135,17 +135,10 @@ EVT_HANDLER(wxID_OPEN, "Open ROM...")
 
     // FIXME: ignore if non-existent or not a dir
     wxString pats = _(
-        "Game Boy Advance Files (*.agb;*.gba;*.bin;*.elf;*.mb;*.zip;*.7z;*.rar)|"
-        "*.agb;*.gba;*.bin;*.elf;*.mb;"
-        "*.agb.gz;*.gba.gz;*.bin.gz;*.elf.gz;*.mb.gz;"
-        "*.agb.z;*.gba.z;*.bin.z;*.elf.z;*.mb.z;"
-        "*.zip;*.7z;*.rar|"
-        "Game Boy Files (*.dmg;*.gb;*.gbc;*.cgb;*.sgb;*.zip;*.7z;*.rar)|"
-        "*.dmg;*.gb;*.gbc;*.cgb;*.sgb;"
-        "*.dmg.gz;*.gb.gz;*.gbc.gz;*.cgb.gz;*.sgb.gz;"
-        "*.dmg.z;*.gb.z;*.gbc.z;*.cgb.z;*.sgb.z;"
-        "*.zip;*.7z;*.rar|");
-    pats.append(wxALL_FILES);
+        "Game Boy Advance Files (*.agb;*.gba;*.bin;*.elf;*.mb)|"
+        "*.agb;*.gba;*.bin;*.elf;*.mb|"
+        "Game Boy Files (*.dmg;*.gb;*.gbc;*.cgb;*.sgb)|"
+        "*.dmg;*.gb;*.gbc;*.cgb;*.sgb");
     wxFileDialog dlg(this, _("Open ROM file"), gba_rom_dir, "",
         pats,
         wxFD_OPEN | wxFD_FILE_MUST_EXIST);
@@ -167,12 +160,8 @@ EVT_HANDLER(OpenGB, "Open GB...")
 
     // FIXME: ignore if non-existent or not a dir
     wxString pats = _(
-        "Game Boy Files (*.dmg;*.gb;*.gbc;*.cgb;*.sgb;*.zip;*.7z;*.rar)|"
-        "*.dmg;*.gb;*.gbc;*.cgb;*.sgb;"
-        "*.dmg.gz;*.gb.gz;*.gbc.gz;*.cgb.gz;*.sgb.gz;"
-        "*.dmg.z;*.gb.z;*.gbc.z;*.cgb.z;*.sgb.z;"
-        "*.zip;*.7z;*.rar|");
-    pats.append(wxALL_FILES);
+        "Game Boy Files (*.dmg;*.gb;*.gbc;*.cgb;*.sgb)|"
+        "*.dmg;*.gb;*.gbc;*.cgb;*.sgb");
     wxFileDialog dlg(this, _("Open GB ROM file"), gb_rom_dir, "",
         pats,
         wxFD_OPEN | wxFD_FILE_MUST_EXIST);
@@ -194,12 +183,8 @@ EVT_HANDLER(OpenGBC, "Open GBC...")
 
     // FIXME: ignore if non-existent or not a dir
     wxString pats = _(
-        "Game Boy Color Files (*.dmg;*.gb;*.gbc;*.cgb;*.sgb;*.zip;*.7z;*.rar)|"
-        "*.dmg;*.gb;*.gbc;*.cgb;*.sgb;"
-        "*.dmg.gz;*.gb.gz;*.gbc.gz;*.cgb.gz;*.sgb.gz;"
-        "*.dmg.z;*.gb.z;*.gbc.z;*.cgb.z;*.sgb.z;"
-        "*.zip;*.7z;*.rar|");
-    pats.append(wxALL_FILES);
+        "Game Boy Color Files (*.dmg;*.gb;*.gbc;*.cgb;*.sgb)|"
+        "*.dmg;*.gb;*.gbc;*.cgb;*.sgb");
     wxFileDialog dlg(this, _("Open GBC ROM file"), gbc_rom_dir, "",
         pats,
         wxFD_OPEN | wxFD_FILE_MUST_EXIST);
@@ -2541,11 +2526,6 @@ EVT_HANDLER_MASK(GBLcdFilter, "Enable LCD filter", CMDEN_GB)
 EVT_HANDLER(GBColorOption, "Enable GB color option")
 {
     GetMenuOptionConfig("GBColorOption", config::OptionID::kGBColorOption);
-}
-
-EVT_HANDLER(ApplyPatches, "Apply IPS/UPS/IPF patches if found")
-{
-    GetMenuOptionConfig("ApplyPatches", config::OptionID::kPrefAutoPatch);
 }
 
 EVT_HANDLER(KeepOnTop, "Keep window on top")

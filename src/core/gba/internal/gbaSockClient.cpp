@@ -1,4 +1,5 @@
 #include "core/gba/internal/gbaSockClient.h"
+#include <algorithm>
 
 #if defined(NO_LINK)
 #error "This file should not be compiled with NO_LINK."

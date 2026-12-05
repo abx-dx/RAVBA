@@ -1,4 +1,5 @@
 #include "wx/config/option.h"
+#include <algorithm>
 
 #include <cstring>
 

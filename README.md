@@ -16,6 +16,12 @@
   - [Debug Messages](#debug-messages)
   - [Reporting Crash Bugs](#reporting-crash-bugs)
   - [Contributing](#contributing)
+- [About this fork](#about-this-fork)
+  - [Changes in this fork](#changes-in-this-fork)
+  - [Windows portable build](#windows-portable-build)
+  - [Credits](#credits)
+  - [Acknowledgements](#acknowledgements)
+  - [Licensing](#licensing)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -278,3 +284,126 @@ bt
 ## Contributing
 
 See the [Developer Manual](/DEVELOPER-MANUAL.md).
+
+---
+
+## About this fork
+
+This repository is a fork of [RetroAchievements/RAVBA](https://github.com/RetroAchievements/RAVBA),
+based on the VisualBoyAdvance-M codebase.
+
+Its purpose is to improve the emulator's handling of Game Boy Advance ROM data
+when communicating with RetroAchievements, while maintaining a reproducible
+Windows x64 build.
+
+## Changes in this fork
+
+### RetroAchievements ROM hash detection
+
+This fork addresses
+[RetroAchievements/RAVBA issue #18 — Wrong RA Hash Detection](https://github.com/RetroAchievements/RAVBA/issues/18).
+
+The issue affected GBA ROMs larger than the legacy 32 MiB boundary. In
+particular, Pokémon Adventure: Red Chapter is 1,131 bytes larger than that
+boundary. The previous handling did not provide the complete ROM data needed
+for correct RetroAchievements hash detection.
+
+Inspired by the approach discussed in
+[PR #20](https://github.com/RetroAchievements/RAVBA/pull/20), this fork
+implements a different solution using the existing archive-aware `utilLoad()`
+function.
+
+For GBA ROMs larger than the 32 MiB emulator buffer, the complete ROM is
+loaded separately and passed to the RetroAchievements integration. Smaller
+ROMs continue to use the existing emulator buffer. This preserves support for
+archive-based ROM loading while ensuring that the full ROM data is available
+for hash detection.
+
+### Windows portable build
+
+The GitHub Actions workflow in this fork builds only a portable Windows
+x64 version using the MSYS2 CLANG64 environment. It does not produce a
+32-bit Windows build.
+
+The upstream project provides both 32-bit and 64-bit Windows versions through
+the RetroAchievements website. This fork's Windows build is limited to
+64-bit Windows.
+
+The GitHub Actions workflow is triggered manually from the Actions tab;
+pushes and pull requests do not start a build automatically.
+
+Each run builds the emulator and packages `RAVisualBoyAdvance-M.exe` together
+with the required `RAInterface/overlay` assets into `RAVBA-x64.zip`. The
+package is published directly to the repository's GitHub Releases as the
+`latest` release.
+
+Each successful run replaces the previous `latest` release and its tag with
+the newly built package. The `latest` tag is a rolling release pointer and
+does not change the emulator's application version.
+
+## Credits
+
+The upstream application's About dialog credits the following developers
+and contributors:
+
+Forgotten, kxu, Pokemonhacker, Spacy51, mudlord, Nach, jbo_85, bgK,
+Jonas Quinn, DJRobX, Spacy, Squall Leonhart, Thomas J. Moore, blargg,
+Costis, chrono, xKiv, skidau, TheCanadianBacon, rkitover, Mystro256,
+retro-wertz, denisfa, orbea, and the Original VBA team.
+
+The upstream project also acknowledges the many contributors who have
+submitted patches and pull requests over its development history.
+
+These credits refer to the upstream project's contributors; they are not
+a claim that these individuals worked on this fork.
+
+## Acknowledgements
+
+Special thanks to:
+
+- **Forgotten**, for creating the original VisualBoyAdvance project.
+- **The VBA Development Team**, for continuing the original project's work.
+- **The VisualBoyAdvance-M developers and contributors**, for maintaining
+  and improving the merged codebase.
+- **The RetroAchievements team**, for the achievement platform and its
+  integration with the emulator.
+- **Spaghety** and **ChaoticAdventure**, for creating the RetroAchievements
+  achievement set for *Pokémon Adventure: Red Chapter*
+  ([game page](https://retroachievements.org/game/9595)).
+- **Aethestode**, creator of the *Pokémon Adventure: Red Chapter* ROM hack,
+  based on the original *Pokémon FireRed* game. This ROM hack exposed the
+  GBA ROM-size edge case addressed by this fork.
+- **VinnyPixYT**, for proposing an implementation to address the full
+  GBA ROM hashing issue in
+  [PR #20](https://github.com/RetroAchievements/RAVBA/pull/20).
+- **Jamiras**, for identifying the 32 MiB ROM data limit and explaining why
+  the 1,131-byte size difference caused the hash mismatch in
+  [Issue #18](https://github.com/RetroAchievements/RAVBA/issues/18).
+- **wescopeland**, for reviewing the proposed PR #20 implementation and
+  explaining its important failure cases, including invalid file-size
+  handling and incorrect reading of archived or compressed ROMs.
+
+## Licensing
+
+This fork retains the licenses and copyright notices of the upstream
+project and its third-party components. It does not relicense the codebase
+under a single new license.
+
+Most of the original VisualBoyAdvance and VisualBoyAdvance-M code is
+distributed under the GNU General Public License, version 2 or (at your
+option) any later version. Individual components may use different licenses
+and terms.
+
+Please consult the following files for the applicable license texts and
+component-specific notices:
+
+- [`doc/License.txt`](doc/License.txt) — project license information.
+- [`src/debian/copyright`](src/debian/copyright) — component-level copyright
+  and licensing information.
+- [`src/core/fex/license.txt`](src/core/fex/license.txt) — FEX license.
+- [`RAInterface/LICENSE`](https://github.com/RetroAchievements/RAInterface/blob/7cb0c95e9842f59af27bcba99fcf4d22a78a7b6c/LICENSE) — RAInterface MIT License.
+
+When modifying or redistributing this project, preserve the relevant
+copyright notices, license texts, and third-party attribution requirements.
+The license of each component governs that component; the list above is
+provided as a guide, not as a replacement for the license files.
